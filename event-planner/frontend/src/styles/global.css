@@ -1,0 +1,40 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.25; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Shared button styles (used by many components, so they are global classes) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 16px; border-radius: var(--radius-s);
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--ink-3); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btnPrimary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btnPrimary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btnDanger { color: var(--danger); }
+.btnDanger:hover { background: var(--high-soft); border-color: var(--danger); }
+.btnDangerSolid { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btnDangerSolid:hover { background: #b1222f; border-color: #b1222f; }
+.btnSmall { padding: 6px 11px; font-size: 13px; }
+.btnGhost { border-color: transparent; background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

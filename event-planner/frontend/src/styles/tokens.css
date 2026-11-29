@@ -1,0 +1,59 @@
+/* Colour system, type and spacing. Everything else reads these variables. */
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f7f8fc;
+  --border: #e2e6ef;
+  --ink: #0f1b2d;
+  --ink-2: #4a5873;
+  --ink-3: #7b8aa3;
+
+  --accent: #3453e8;
+  --accent-hover: #2742c9;
+  --accent-soft: #e8ecfd;
+  --on-accent: #ffffff;
+
+  /* priority colours: High red, Medium orange, Low green */
+  --high: #d12d3b;   --high-soft: #fdeced;
+  --medium: #d96c06; --medium-soft: #fff1e0;
+  --low: #1a8f52;    --low-soft: #e3f5ea;
+
+  --success: #1a8f52;
+  --danger: #d12d3b;
+
+  --side-bg: #0f1a33;
+  --side-ink: #b4bfd8;
+  --side-ink-strong: #ffffff;
+  --side-active: #1e2f5a;
+
+  --radius-s: 8px;
+  --radius: 12px;
+  --radius-l: 18px;
+  --shadow-s: 0 1px 2px rgba(15, 27, 45, 0.06);
+  --shadow: 0 8px 28px rgba(15, 27, 45, 0.08);
+
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Sora', 'Manrope', system-ui, sans-serif;
+  --sidebar-w: 248px;
+}
+
+[data-theme='dark'] {
+  --bg: #0c1424;
+  --surface: #131d33;
+  --surface-2: #182440;
+  --border: #25334f;
+  --ink: #eaf0fb;
+  --ink-2: #aab7d0;
+  --ink-3: #7f8eab;
+  --accent: #6f86ff;
+  --accent-hover: #8a9cff;
+  --accent-soft: #1d2a55;
+  --on-accent: #0c1424;
+  --high: #ff6b78;   --high-soft: #3a1c26;
+  --medium: #ffa04d; --medium-soft: #3a2a17;
+  --low: #4cd08a;    --low-soft: #17332a;
+  --side-bg: #091022;
+  --side-active: #18274d;
+  --shadow-s: none;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
