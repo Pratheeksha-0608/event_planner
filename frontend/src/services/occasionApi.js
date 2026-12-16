@@ -41,9 +41,14 @@ export const register = (payload) => client.post('/auth/register', payload).then
 export const login = (payload) => client.post('/auth/login', payload).then(unwrap);
 export const fetchCurrentUser = () => client.get('/auth/me').then(unwrap);
 export const logout = () => client.post('/auth/logout').then(unwrap);
-
 // Turns any Axios failure into a sentence a user can act on
 export function getErrorMessage(error) {
+  if (error.response?.status === 429) {
+    const secs = error.response.data?.retryAfterSeconds;
+    const base = error.response.data?.message || 'Too many requests.';
+    if (!secs) return base;
+    return `${base} (retry in ${secs >= 90 ? `${Math.ceil(secs / 60)} min` : `${secs}s`})`;
+  }
   if (error.response?.data?.message) return error.response.data.message;
   if (error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED') {
     return 'Cannot reach the server. Check that the backend is running and VITE_API_URL is correct.';
