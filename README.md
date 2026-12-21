@@ -1,190 +1,205 @@
-# Event Planner: Event Scheduling and Priority Management System
+# Event Planner
 
-A full-stack React application. Events are stored in **MongoDB** (through Mongoose) and always shown in priority order:
-**High, then Medium, then Low**, and inside each priority by the **nearest date and start time**.
+A full-stack event planning app for scheduling and organizing personal events. Create an account to manage your events, browse them by priority or date, view them on a calendar, and track completed items.
 
-| Layer | Tech |
+## Features
+
+- Register and sign in with email and password.
+- Create, edit, view, complete, and delete events.
+- Set a date, start and end times, priority, status, category, description, and location.
+- Search events and filter by priority or status.
+- View upcoming events, priority summaries, and completed events.
+- Choose a light or dark theme and a default sort order.
+- Keep each account's events private; event data is stored in MongoDB.
+
+Events are sorted by priority (High, Medium, Low), then by date and start time by default. On the All Events page, you can instead sort by date.
+
+## Tech stack
+
+| Area | Technologies |
 |---|---|
-| Frontend | React 18, React Router DOM 6, Axios, Vite, CSS Modules |
-| Backend | Node.js, Express, REST API |
-| Database | MongoDB + Mongoose (local or Atlas) |
-| Authentication | JWT, bcryptjs |
+| Frontend | React 18, React Router 7, Vite, Axios, CSS Modules |
+| Backend | Node.js, Express 4 |
+| Database | MongoDB with Mongoose |
+| Authentication | JWT and bcryptjs |
+| Tests | Node.js built-in test runner |
 
-No JSON files and no `localStorage` hold event data. `localStorage` is used only for the theme and default-sort preference.
+## Project layout
 
-## Folder structure
-
-```
-event-planner/
-├── backend/
-│   ├── src/
-│   │   ├── index.js                     starts server after DB connects
-│   │   ├── app.js                       Express app, CORS, routes
-│   │   ├── db/connectMongo.js
-│   │   ├── models/Occasion.model.js     Mongoose schema + validation
-│   │   ├── controllers/occasion.controller.js
-│   │   ├── routes/occasion.routes.js
-│   │   ├── middleware/                  errorHandler.js, validateOccasion.js
-│   │   └── utils/                       sortOccasions.js, response.js
-│   ├── scripts/importLegacyJson.js      one-time JSON -> MongoDB migration
-│   ├── test/                            node:test unit tests
-│   ├── .env.example
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── main.jsx                     BrowserRouter + providers
-│   │   ├── App.jsx                      route table
-│   │   ├── layouts/ShellLayout.jsx      sidebar + top bar + {children}
-│   │   ├── pages/                       10 route pages
-│   │   ├── components/{ui,layout,occasions,calendar}/
-│   │   ├── context/OccasionProvider.jsx shared state (lifted up)
-│   │   ├── hooks/                       useOccasions, useOccasionFilters
-│   │   ├── services/occasionApi.js      Axios
-│   │   ├── utils/                       sorting, dates, priority colours
-│   │   └── styles/                      tokens.css, global.css, *.module.css
-│   ├── .env.example
-│   ├── netlify.toml
-│   └── package.json
-├── docs/SYLLABUS_GUIDE.md               concept mapping + faculty demo script
-├── render.yaml
-└── README.md
+```text
+backend/
+  src/
+    controllers/       Authentication and event handlers
+    db/                MongoDB connection
+    middleware/        Authentication, validation, and rate limits
+    models/            User and event schemas
+    routes/            REST API routes
+    utils/             JWT, response, and sorting helpers
+  scripts/             Legacy JSON import utility
+  test/                Backend tests
+frontend/
+  src/
+    components/        UI, layout, event, and calendar components
+    context/           Authentication and event state
+    pages/             App pages
+    services/          API client
+    styles/            Global styles and CSS modules
+docs/
+  SYLLABUS_GUIDE.md
+render.yaml            Optional Render service blueprint
 ```
 
-## Run it locally
+## Run locally
 
-**Requirements:** Node.js 18+, and either MongoDB Community running locally or a free MongoDB Atlas cluster.
+### Requirements
 
-**1. Backend**
+- Node.js 20.19+ (or 22.12+) and npm.
+- MongoDB Community running locally, or a MongoDB Atlas database.
+
+### 1. Configure and run the backend
+
+In a terminal from the project root:
+
 ```bash
 cd backend
 npm install
-cp .env.example .env        # Windows: copy .env.example .env
-# edit .env if your MongoDB is not on 127.0.0.1:27017
-npm run dev                 # API on http://localhost:8080
 ```
-Check it: open http://localhost:8080/api/health
 
-**2. Frontend** (second terminal)
+Before starting the backend, copy `backend/.env.example` to `backend/.env` from the project root (on Windows, run `copy backend\.env.example backend\.env`). Set `MONGO_URI` to your MongoDB connection string. The example is configured for a local MongoDB instance:
+
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/event_planner
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRES_IN=1h
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Use a unique, long random value for `JWT_SECRET`. Do not commit `.env` files.
+
+Start the API:
+
+```bash
+npm run dev
+```
+
+The API runs at `http://localhost:8080`. Check that it is available at [http://localhost:8080/api/health](http://localhost:8080/api/health).
+
+### 2. Configure and run the frontend
+
+In a second terminal from the project root:
+
 ```bash
 cd frontend
 npm install
-cp .env.example .env
-npm run dev                 # app on http://localhost:5173
 ```
 
-**3. Tests and production build**
+Before starting the frontend, copy `frontend/.env.example` to `frontend/.env` from the project root (on Windows, run `copy frontend\.env.example frontend\.env`). The default API URL is for local development:
+
+```env
+VITE_API_URL=http://localhost:8080
+```
+
+Run the app:
+
 ```bash
-cd backend  && npm test
-cd frontend && npm run build
+npm run dev
 ```
 
-## REST API
+Open [http://localhost:5173](http://localhost:5173), then register an account.
 
-All responses use `{ success, message, data }`. Errors use `{ success: false, message, errors? }`.
+### Tests and production build
 
-### Authentication
+Run backend tests:
+
+```bash
+cd backend
+npm test
+```
+
+Build the frontend:
+
+```bash
+cd frontend
+npm run build
+```
+
+## API
+
+The API is rooted at `/api`. Successful responses use `{ "success": true, "message": "...", "data": ... }`. Protected endpoints require `Authorization: Bearer <token>`.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/register` | Create account and return `{ user, token }` |
-| POST | `/api/auth/login` | Validate credentials and return `{ user, token }` |
-| GET | `/api/auth/me` | Return the current authenticated user |
-| POST | `/api/auth/logout` | Stateless logout confirmation; the frontend clears the token |
+| GET | `/api/health` | Health check |
+| POST | `/api/auth/register` | Register and receive a user and JWT |
+| POST | `/api/auth/login` | Sign in and receive a user and JWT |
+| GET | `/api/auth/me` | Get the authenticated user |
+| POST | `/api/auth/logout` | Logout confirmation; the client clears its token |
+| GET | `/api/events` | List the signed-in user's events |
+| POST | `/api/events` | Create an event |
+| GET | `/api/events/:id` | Get one of the signed-in user's events |
+| PUT | `/api/events/:id` | Update one of the signed-in user's events |
+| DELETE | `/api/events/:id` | Delete one of the signed-in user's events |
 
-Send a protected request with `Authorization: Bearer <token>`.
+Registration requires a name, valid email, and a password of at least eight characters with uppercase, lowercase, and numeric characters. Event data is scoped to the authenticated user. Logout is stateless: the server does not revoke JWTs, so the client removes the stored token.
 
-Example registration:
-```bash
-curl -X POST http://localhost:8080/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Demo User","email":"demo@example.com","password":"DemoPass123"}'
-```
+## Deployment
 
-Example response:
-```json
-{
-  "success": true,
-  "message": "Registration successful",
-  "data": {
-    "user": { "id": "<mongodb-user-id>", "name": "Demo User", "email": "demo@example.com" },
-    "token": "<jwt>"
-  }
-}
-```
+### MongoDB
 
-JWT generation and verification:
-- Registration/login signs a short-lived JWT with the user's MongoDB ID in `sub`.
-- `/api/auth/me` and every `/api/events` route verify the bearer token before querying MongoDB.
-- Missing, malformed, invalid, and expired tokens return `401`.
-- Logout is client-side for this stateless implementation: no JWT is revoked server-side, and clearing localStorage removes it from future requests.
+Create a MongoDB Atlas database and copy its connection string. Ensure the deployment host can connect to the cluster, and use a database user with a strong password.
 
-User isolation:
-- Creating an occasion stores `req.user.id` in `Occasion.user`; clients cannot provide a different owner.
-- Listing, retrieving, updating, and deleting always combines the occasion ID with `req.user.id`.
-- Other users' occasions and non-existent IDs return `404`.
+### Backend on Render
 
-| Method | Endpoint | Success | Errors |
-|---|---|---|---|
-| POST | `/api/events` | 201 | 400 validation |
-| GET | `/api/events` | 200, sorted by priority then date/time | |
-| GET | `/api/events/:id` | 200 | 400 bad id, 404 |
-| PUT | `/api/events/:id` | 200 | 400, 404 |
-| DELETE | `/api/events/:id` | 200 | 400, 404 |
+The repository includes a Render Blueprint in `render.yaml`. Create a Blueprint instance from the repository, or create a Web Service manually with:
 
-Try it:
-```bash
-curl -X POST http://localhost:8080/api/events \
-  -H "Authorization: Bearer <jwt>" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Viva rehearsal","date":"2026-12-10","startTime":"10:00","endTime":"11:00","priority":"High"}'
-curl http://localhost:8080/api/events -H "Authorization: Bearer <jwt>"
-```
+- Root directory: `backend`
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check path: `/api/health`
 
-## Verify persistence and sorting yourself
+Set these environment variables in Render:
 
-1. Add three events: one Low (soonest date), one High (latest date), one Medium. The list shows High, Medium, Low.
-2. Add a second High event with an earlier date. It appears above the first High.
-3. On **Priorities**, move the Low event to High. It jumps up immediately.
-4. Refresh the browser, stop and restart the backend, close and reopen the app. Everything is still there.
-5. Open MongoDB Compass, connect to your `MONGO_URI`, and look in `event_planner` > `occasions`. Your records are there.
+| Variable | Value |
+|---|---|
+| `MONGO_URI` | MongoDB Atlas connection string |
+| `CLIENT_ORIGIN` | Deployed frontend origin, without a trailing slash |
+| `JWT_SECRET` | A strong, unique secret (the Blueprint generates one) |
+| `JWT_EXPIRES_IN` | Optional; defaults to `1h` |
+| `NODE_ENV` | `production` |
 
-## Migrating old JSON data
+Render provides `PORT` automatically. After deployment, verify `https://<your-service>.onrender.com/api/health`.
 
-If your earlier project kept events in a JSON file:
+### Frontend on Netlify
+
+Create a Netlify site from the repository and configure:
+
+- Base directory: `frontend`
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Environment variable: `VITE_API_URL=https://<your-service>.onrender.com`
+
+The API URL must not end in a slash or include `/api`. The included `frontend/netlify.toml` configures the build and SPA route fallback. After deploying the frontend, set `CLIENT_ORIGIN` in Render to its exact origin and redeploy the backend.
+
+`VITE_API_URL` is included in the frontend bundle at build time, so redeploy after changing it. Never put database credentials or other secrets in frontend environment variables.
+
+## Import legacy JSON events
+
+The backend includes a one-time migration script for importing an old JSON event file. It requires the MongoDB URI and an existing account's MongoDB user ID. Preview validation first with `--dry-run`:
+
 ```bash
 cd backend
 npm run import:legacy -- ../path/to/events.json --user-id <existing-user-id> --dry-run
 npm run import:legacy -- ../path/to/events.json --user-id <existing-user-id>
 ```
-It accepts a plain array or `{ "events": [...] }`, tolerates common field names (`name`, `venue`, `start_time`, `"9:30 AM"` times), skips records already imported, and reports invalid ones. The `--user-id` argument is mandatory, because legacy records must not be assigned to an arbitrary account. Records already stored without `user` remain inaccessible by every user and should be handled individually: assign the owner explicitly only after confirming the original owner, otherwise back up and remove them. It does not delete the JSON file.
 
-## Deployment
-
-### 1. Database: MongoDB Atlas
-1. Create a free cluster. Under **Database Access** add a user with a password.
-2. Under **Network Access** allow `0.0.0.0/0` (Render's IPs change on the free plan).
-3. **Connect > Drivers**, copy the `mongodb+srv://...` string, replace `<password>`, and add `/event_planner` before the `?`.
-
-### 2. Backend: Render
-1. Push the project to GitHub.
-2. Render > **New > Web Service**, pick the repo, set **Root Directory** `backend`, **Build** `npm install`, **Start** `npm start`.
-3. Environment variables: `MONGO_URI` (Atlas string), `CLIENT_ORIGIN` (add after step 3), `NODE_ENV=production`. Render sets `PORT` itself.
-4. Deploy and open `https://<service>.onrender.com/api/health`. (Free instances sleep, so the first request can take about 30 seconds.)
-
-### 3. Frontend: Vercel
-1. Vercel > **Add New > Project** and import the repository. Set **Root Directory** `frontend`, **Framework Preset** Vite, **Build** `npm run build`, **Output** `dist`.
-2. **Site settings > Environment variables**: `VITE_API_URL=https://<service>.onrender.com` (no trailing slash, no `/api`).
-3. Deploy, then copy the Vercel URL into Render's `CLIENT_ORIGIN` and redeploy the backend so CORS allows it.
-4. `vercel.json` rewrites every path to `index.html`, so refreshing `/events/123` works.
-
-`VITE_` variables are baked into the bundle at build time, so change one and you must redeploy. Never put `MONGO_URI` in the frontend.
+The importer accepts a JSON array or an object containing an `events` or `data` array. It does not delete the source file. Review the import and confirm the assigned account before removing any old data.
 
 ## Troubleshooting
 
-| Symptom | Fix |
+| Issue | Check |
 |---|---|
-| "Cannot reach the server" banner | Backend not running, or wrong `VITE_API_URL`. Restart `npm run dev` after editing `.env`. |
-| Backend exits with "MONGO_URI is not set" | Create `backend/.env` from `.env.example`. |
-| `ECONNREFUSED 127.0.0.1:27017` | Start MongoDB locally, or switch to an Atlas string. |
-| CORS error in browser console | `CLIENT_ORIGIN` must exactly match the frontend URL, with no trailing slash. |
-| 404 on refresh in production | Make sure `netlify.toml` is in `frontend/`. |
+| Backend cannot connect to MongoDB | Confirm MongoDB is running and `MONGO_URI` is correct. |
+| Backend reports missing `JWT_SECRET` | Set `JWT_SECRET` in `backend/.env` or the hosting environment. |
+| Frontend cannot reach the API | Check the backend is running and `VITE_API_URL` is the API origin without `/api`. |
+| Browser reports a CORS error | Set `CLIENT_ORIGIN` to the exact frontend origin, without a trailing slash. |
+| A deployed frontend route returns 404 on refresh | Confirm Netlify is using `frontend/netlify.toml` and the `frontend` base directory. |
